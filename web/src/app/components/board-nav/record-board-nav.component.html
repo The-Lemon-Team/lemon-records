@@ -1,0 +1,61 @@
+<nav class="bg-surface-container-low/90 border-b border-outline-variant/25 px-3 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+  <div class="flex items-center gap-1.5 min-w-0">
+    @for (board of boards(); track board.id) {
+      <div
+        (dragover)="onDragOverBoard($event, board.id)"
+        (dragleave)="onDragLeaveBoard(board.id)"
+        (drop)="onDropOnBoard($event, board)"
+        class="inline-flex items-center rounded-xl border transition-all flex-shrink-0"
+        [class]="
+          hoveredBoardId() === board.id
+            ? 'bg-amber-400/30 border-amber-500 ring-2 ring-amber-400/50 scale-[1.03]'
+            : activeSlug() === board.slug
+              ? 'bg-surface-container-lowest border-primary/60 shadow-2xs'
+              : 'bg-surface-container-lowest/60 border-outline-variant/30 hover:bg-surface-container-lowest'
+        "
+      >
+        <button
+          type="button"
+          [attr.data-test-id]="'board-tab-' + board.slug"
+          (click)="selectBoard.emit(board.slug)"
+          class="px-2.5 py-1 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          [class]="activeSlug() === board.slug ? 'text-on-surface' : 'text-on-surface-variant hover:text-on-surface'"
+          [title]="board.description || board.title"
+        >
+          <span>{{ board.icon }}</span>
+          <span>{{ board.title }}</span>
+          <span class="px-1 py-0.2 rounded-md bg-surface-container-high text-[9px] font-mono text-outline">
+            {{ board.entriesCount ?? 0 }}
+          </span>
+        </button>
+
+        @if (activeSlug() === board.slug) {
+          <button
+            type="button"
+            (click)="openEditBoard.emit(board)"
+            class="pr-2 pl-0.5 py-1 text-outline hover:text-primary cursor-pointer leading-none"
+            title="Настроить фон, ландшафт и правила доски"
+          >
+            <span class="material-symbols-rounded text-xs leading-none">tune</span>
+          </button>
+        }
+      </div>
+    }
+
+    <button
+      type="button"
+      data-test-id="create-board-trigger"
+      (click)="openCreateBoard.emit()"
+      class="px-2 py-1 rounded-xl border border-dashed border-outline-variant/50 hover:border-primary text-[11px] font-bold text-on-surface-variant hover:text-primary inline-flex items-center gap-1 cursor-pointer flex-shrink-0"
+    >
+      <span class="material-symbols-rounded text-xs leading-none">add</span>
+      <span>Борд</span>
+    </button>
+  </div>
+
+  @if (draggingEntryId()) {
+    <span class="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-300 animate-pulse flex-shrink-0">
+      📦 Перетащите на вкладку борда для переноса
+    </span>
+  }
+</nav>

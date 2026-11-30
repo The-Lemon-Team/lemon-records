@@ -1,0 +1,231 @@
+<section
+  #canvasViewport
+  (wheel)="onViewportWheel($event)"
+  (pointerdown)="onCanvasPointerDown($event)"
+  (click)="onCanvasClick($event)"
+  class="relative flex-1 overflow-hidden rounded-2xl border-2 mx-3 my-2.5 shadow-inner select-none cursor-crosshair"
+  [class]="currentVibe().stageBorderClass"
+  style="min-height: 540px;"
+>
+  <!-- 1. PRESERVED CARTOON SKY BACKGROUND + OPTIONAL PIXEL GRID (NO TIMELINE ROAD OR STEMS) -->
+  <div class="absolute inset-0 pointer-events-none" [class]="currentVibe().skyGradient">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/35 dark:to-slate-950/55"></div>
+    @if (currentLandscape().id === 'PIXELART_URBAN' || currentVibe().id === 'PIXELART_URBAN') {
+      <div class="absolute inset-0 pixelart-grid-backdrop"></div>
+    }
+    @if (snapToGrid()) {
+      <div class="absolute inset-0 miro-snap-dots opacity-40"></div>
+    }
+
+    <!-- Decorative Ambient Cartoon Orb -->
+    <div class="absolute top-6 right-10 w-12 h-12 rounded-full bg-amber-300/75 dark:bg-indigo-400/35 blur-[1px] ring-4 ring-amber-200/40 dark:ring-indigo-300/20 flex items-center justify-center text-xl">
+      {{ currentVibe().icon }}
+    </div>
+  </div>
+
+  <!-- 2. PRESERVED MULTI-LAYER SVG HORIZON LANDSCAPE -->
+  @if (currentLandscape(); as landscape) {
+    @if (landscape.id !== 'NONE') {
+      <div class="absolute inset-x-0 bottom-0 h-32 pointer-events-none select-none overflow-hidden">
+        <svg viewBox="0 0 1200 140" preserveAspectRatio="none" class="w-full h-full">
+          @if (landscape.backLayerPath) {
+            <path [attr.d]="landscape.backLayerPath" fill="currentColor" class="text-slate-600/12 dark:text-indigo-400/15" />
+          }
+          @if (landscape.frontLayerPath) {
+            <path [attr.d]="landscape.frontLayerPath" fill="currentColor" class="text-slate-700/18 dark:text-slate-950/45" />
+          }
+          @if (landscape.accentFillPath) {
+            <path [attr.d]="landscape.accentFillPath" fill="#ffffff" fill-opacity="0.45" />
+          }
+          @if (landscape.accentStrokePath) {
+            <path [attr.d]="landscape.accentStrokePath" fill="none" stroke="#94a3b8" stroke-opacity="0.4" stroke-width="1.2" />
+          }
+          @for (light of landscape.lights; track light.id) {
+            <rect
+              [attr.x]="light.x"
+              [attr.y]="light.y"
+              [attr.width]="light.width"
+              [attr.height]="light.height"
+              [attr.rx]="light.rx ?? 1"
+              [attr.fill]="light.tone === 'cyan' ? '#7dd3fc' : light.tone === 'rose' ? '#f472b6' : '#fcd34d'"
+              fill-opacity="0.8"
+            />
+          }
+        </svg>
+      </div>
+    }
+  }
+
+  <!-- 3. MIRO-STYLE 2D TRANSFORM WORLD -->
+  <div
+    class="absolute top-0 left-0 origin-top-left"
+    [style.width.px]="board().canvasWidth || 2400"
+    [style.height.px]="board().canvasHeight || 1400"
+    [style.transform]="'translate(' + panX() + 'px, ' + panY() + 'px) scale(' + zoom() + ')'"
+  >
+    <!-- Board Entries placed freely at (posX, posY) -->
+    @for (entry of entries(); track entry.id) {
+      <div
+        data-canvas-interactive="true"
+        class="absolute"
+        [style.left.px]="entry.posX"
+        [style.top.px]="entry.posY"
+        [style.z-index]="selectedEntryId() === entry.id ? 500 : entry.zIndex"
+      >
+        <app-record-cartoon-card
+          [entry]="entry"
+          [unitLabel]="board().unitLabel"
+          [density]="density()"
+          [selected]="selectedEntryId() === entry.id"
+          [activeActorName]="activeActorName()"
+          (dragStartPointer)="startCardDrag('entry', entry, $event)"
+          (boardDragStart)="boardDragStart.emit($event.entryId)"
+          (boardDragEnd)="boardDragEnd.emit()"
+          (inspect)="inspectEntry.emit($event)"
+          (like)="likeEntry.emit($event)"
+          (extendStreak)="extendStreak.emit($event)"
+        />
+      </div>
+    }
+
+    <!-- Pinned Cards from other boards (e.g., on Main Tops) -->
+    @for (pin of pins(); track pin.id) {
+      @if (pin.resolvedEntry; as pinned) {
+        <div
+          data-canvas-interactive="true"
+          class="absolute"
+          [style.left.px]="pin.posX"
+          [style.top.px]="pin.posY"
+          [style.z-index]="pin.zIndex"
+        >
+          <app-record-cartoon-card
+            [entry]="pinned"
+            [unitLabel]="board().unitLabel"
+            [density]="density()"
+            [pinBadge]="pin.pinLabel || '📌 Pin'"
+            [activeActorName]="activeActorName()"
+            (dragStartPointer)="startCardDrag('pin', pin, $event)"
+            (inspect)="inspectEntry.emit($event)"
+            (like)="likeEntry.emit($event)"
+            (extendStreak)="extendStreak.emit($event)"
+          />
+        </div>
+      }
+    }
+
+    <!-- Inline Click-Anywhere Miro Draft Bubble -->
+    @if (draftPos(); as pos) {
+      <div
+        data-canvas-interactive="true"
+        (click)="$event.stopPropagation()"
+        (keydown.escape)="draftPos.set(null)"
+        (paste)="onDraftPaste($event)"
+        class="absolute z-[999] w-[264px] rounded-2xl bg-white dark:bg-slate-800 border-2 border-primary shadow-2xl p-2.5 flex flex-col gap-1.5 thought-pop"
+        [style.left.px]="pos.x"
+        [style.top.px]="pos.y"
+      >
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-mono font-bold text-primary">📌 Новая точка ({{ pos.x }}, {{ pos.y }})</span>
+          <button
+            type="button"
+            (click)="draftPos.set(null)"
+            class="p-0.5 rounded text-outline hover:text-on-surface cursor-pointer leading-none"
+          >
+            <span class="material-symbols-rounded text-sm">close</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1 flex-wrap">
+          @for (k of draftKinds; track k.value) {
+            <button
+              type="button"
+              (click)="draftKind.set(k.value)"
+              class="px-1.5 py-0.5 rounded-md text-[10px] font-bold cursor-pointer border"
+              [class]="draftKind() === k.value ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low text-on-surface-variant border-outline-variant/30'"
+            >
+              {{ k.label }}
+            </button>
+          }
+        </div>
+
+        <input
+          type="text"
+          [ngModel]="draftTitle()"
+          (ngModelChange)="draftTitle.set($event)"
+          (keydown.enter)="saveDraft()"
+          placeholder="Заголовок (напр. OW Макс фрагов)"
+          class="px-2 py-1 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface focus:outline-none focus:border-primary"
+        />
+
+        @if (draftKind() === 'LIVING_RECORD' || draftKind() === 'STREAK') {
+          <input
+            type="number"
+            [ngModel]="draftNumeric()"
+            (ngModelChange)="draftNumeric.set($event)"
+            placeholder="Число (напр. 45)"
+            class="px-2 py-1 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs font-mono text-on-surface focus:outline-none focus:border-primary"
+          />
+        }
+
+        <textarea
+          [ngModel]="draftText()"
+          (ngModelChange)="draftText.set($event)"
+          rows="2"
+          placeholder="Описание / реплика (можно Ctrl+V скриншот)..."
+          class="px-2 py-1 rounded-lg bg-surface-container-low border border-outline-variant/40 text-[11px] text-on-surface resize-none focus:outline-none focus:border-primary"
+        ></textarea>
+
+        @if (draftScreenshot(); as shot) {
+          <img [src]="shot" alt="preview" class="w-full h-20 object-cover rounded-lg border border-outline-variant/30" />
+        }
+
+        <div class="flex items-center justify-end gap-1.5 pt-0.5">
+          <button
+            type="button"
+            (click)="draftPos.set(null)"
+            class="px-2 py-1 rounded-lg bg-surface-container-high text-[10.5px] font-bold text-on-surface cursor-pointer"
+          >
+            Отмена
+          </button>
+          <button
+            type="button"
+            [disabled]="!draftTitle().trim()"
+            (click)="saveDraft()"
+            class="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-[10.5px] font-bold disabled:opacity-45 cursor-pointer"
+          >
+            Прикрепить
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- 4. COMPACT FLOATING CANVAS CONTROLS (Zoom, Fit, Snap Grid) -->
+  <div
+    data-canvas-interactive="true"
+    (click)="$event.stopPropagation()"
+    class="absolute bottom-3 right-3 z-30 flex items-center gap-1 px-2 py-1 rounded-xl bg-surface-container-lowest/90 backdrop-blur-xs border border-outline-variant/35 shadow-md text-[11px] font-mono"
+  >
+    <button
+      type="button"
+      (click)="toggleSnapGrid.emit()"
+      class="px-1.5 py-0.5 rounded-md cursor-pointer font-bold"
+      [class]="snapToGrid() ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-high'"
+      title="Привязка к сетке 20px"
+    >
+      # Сетка
+    </button>
+    <span class="text-outline-variant">|</span>
+    <button type="button" (click)="zoomBy(-0.1)" class="px-1.5 py-0.5 rounded hover:bg-surface-container-high cursor-pointer">−</button>
+    <span class="px-1 font-bold text-on-surface">{{ zoomPercent() }}%</span>
+    <button type="button" (click)="zoomBy(0.1)" class="px-1.5 py-0.5 rounded hover:bg-surface-container-high cursor-pointer">+</button>
+    <button
+      type="button"
+      (click)="resetViewport()"
+      class="px-1.5 py-0.5 rounded hover:bg-surface-container-high text-on-surface-variant cursor-pointer"
+      title="Сбросить камеру (100%)"
+    >
+      ⌖ Сброс
+    </button>
+  </div>
+</section>

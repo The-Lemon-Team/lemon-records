@@ -1,0 +1,109 @@
+<div class="min-h-screen h-screen flex flex-col bg-background text-on-surface overflow-hidden">
+  <app-records-top-bar
+    [heroes]="store.heroes()"
+    [activeActor]="store.activeActor()"
+    [activeWindow]="store.activeWindow()"
+    [cardDensity]="store.cardDensity()"
+    [standings]="store.standings()"
+    [isDark]="isDark()"
+    (selectActor)="store.activeActorId.set($event)"
+    (windowChange)="store.setWindow($event)"
+    (toggleDensity)="store.cardDensity.set(store.cardDensity() === 'compact' ? 'normal' : 'compact')"
+    (toggleTheme)="toggleTheme()"
+    (openCreateEntry)="isComposerOpen.set(true)"
+    (openAttachSeasons)="isAttachSeasonsOpen.set(true)"
+  />
+
+  <app-record-board-nav
+    [boards]="store.boards()"
+    [activeSlug]="store.activeBoardSlug()"
+    [draggingEntryId]="draggingEntryId()"
+    (selectBoard)="store.selectBoard($event)"
+    (openCreateBoard)="openCreateBoard()"
+    (openEditBoard)="openEditBoard($event)"
+    (dropEntryToBoard)="onDropEntryToBoard($event)"
+  />
+
+  @if (store.boardView(); as view) {
+    <app-top-podium-strip
+      [board]="view.board"
+      [podium]="view.podium"
+      [activeActorName]="store.activeActor().name"
+      (focusEntry)="onFocusEntry($event)"
+      (likeEntry)="store.likeEntry($event)"
+      (inspectEntry)="inspectedEntry.set($event)"
+    />
+
+    <app-record-free-canvas
+      #freeCanvas
+      class="flex-1 flex flex-col min-h-0"
+      [board]="view.board"
+      [entries]="view.entries"
+      [pins]="view.pins"
+      [density]="store.cardDensity()"
+      [snapToGrid]="store.snapToGrid()"
+      [activeActorName]="store.activeActor().name"
+      (createQuickEntry)="onCreateQuickEntry($event)"
+      (moveEntry)="store.moveEntry($event.entryId, $event.posX, $event.posY, $event.zIndex)"
+      (movePin)="store.movePin($event.pinId, $event.posX, $event.posY, $event.zIndex)"
+      (inspectEntry)="inspectedEntry.set($event)"
+      (likeEntry)="store.likeEntry($event)"
+      (extendStreak)="onExtendStreak($event)"
+      (toggleSnapGrid)="store.snapToGrid.set(!store.snapToGrid())"
+      (boardDragStart)="draggingEntryId.set($event)"
+      (boardDragEnd)="draggingEntryId.set(null)"
+    />
+  } @else {
+    <div class="flex-1 flex items-center justify-center text-xs font-mono text-outline">
+      Загрузка бордов Lemon Records...
+    </div>
+  }
+
+  <!-- Undo Like Toast -->
+  @if (store.undoToast(); as toast) {
+    <div class="fixed bottom-4 left-4 z-50 px-3.5 py-2 rounded-2xl bg-slate-900 text-white shadow-xl border border-rose-400/40 flex items-center gap-3 text-xs">
+      <span>❤️ Лайк от <strong>{{ toast.actorName }}</strong> для «{{ toast.entryTitle }}»</span>
+      <button
+        type="button"
+        (click)="store.undoLastLike()"
+        class="px-2 py-0.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold cursor-pointer"
+      >
+        Отменить
+      </button>
+    </div>
+  }
+
+  <app-record-inspector-modal
+    [entry]="inspectedEntry()"
+    [boards]="store.boards()"
+    [activeActorId]="store.activeActor().id"
+    [activeActorName]="store.activeActor().name"
+    (close)="inspectedEntry.set(null)"
+    (mutated)="store.loadActiveBoard()"
+    (like)="store.likeEntry($event)"
+  />
+
+  <app-record-composer-modal
+    [isOpen]="isComposerOpen()"
+    [board]="store.activeBoard()"
+    [activeActorId]="store.activeActor().id"
+    [activeActorName]="store.activeActor().name"
+    (close)="isComposerOpen.set(false)"
+    (created)="store.loadActiveBoard()"
+  />
+
+  <app-attach-seasons-modal
+    [isOpen]="isAttachSeasonsOpen()"
+    [board]="store.activeBoard()"
+    [activeActorId]="store.activeActor().id"
+    (close)="isAttachSeasonsOpen.set(false)"
+    (attached)="store.loadActiveBoard()"
+  />
+
+  <app-board-editor-modal
+    [isOpen]="isBoardModalOpen()"
+    [editingBoard]="editingBoard()"
+    (close)="isBoardModalOpen.set(false)"
+    (saved)="store.selectBoard($event)"
+  />
+</div>

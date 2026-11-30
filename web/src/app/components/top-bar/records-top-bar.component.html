@@ -1,0 +1,101 @@
+<header class="bg-surface-container-lowest/95 backdrop-blur-xs border-b border-outline-variant/30 px-3 py-2 flex items-center justify-between gap-2 flex-wrap shadow-2xs">
+  <!-- Brand + Active Character (Puppet Mode Switcher) -->
+  <div class="flex items-center gap-2.5 flex-wrap">
+    <div class="flex items-center gap-1.5 pr-2 border-r border-outline-variant/25">
+      <div class="w-7 h-7 rounded-xl bg-amber-400/25 border border-amber-400/50 flex items-center justify-center text-sm shadow-2xs">
+        🏆
+      </div>
+      <div class="leading-none">
+        <div class="text-xs font-black tracking-tight text-on-surface">Lemon Records</div>
+        <div class="text-[9px] font-mono text-outline">Tops · Free Canvas</div>
+      </div>
+    </div>
+
+    <!-- Master Puppet Switcher -->
+    <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="Активный персонаж">
+      <span class="text-[10px] font-mono text-outline mr-0.5 hidden sm:inline">От имени:</span>
+      @for (hero of heroes(); track hero.id) {
+        <button
+          type="button"
+          [attr.data-test-id]="'puppet-actor-' + hero.id"
+          (click)="selectActor.emit(hero.id)"
+          class="px-2 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1 active:scale-[0.97]"
+          [class]="
+            activeActor().id === hero.id
+              ? getActorBadgeClass(hero.accentColor) + ' ring-2 ring-primary/35 shadow-xs'
+              : 'bg-surface-container-low text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
+          "
+          [title]="hero.name + (hero.title ? ' — ' + hero.title : '')"
+        >
+          <span class="text-xs leading-none">{{ getActorEmoji(hero.avatarIcon) }}</span>
+          <span>{{ hero.name }}</span>
+          @if (getCrownsFor(hero.id) > 0) {
+            <span class="text-[9px] font-mono font-black text-amber-600 dark:text-amber-300">
+              👑{{ getCrownsFor(hero.id) }}
+            </span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Right Controls: Window, Density, Theme, Actions -->
+  <div class="flex items-center gap-1.5 flex-wrap">
+    <!-- Likes Window -->
+    <div class="inline-flex items-center p-0.5 rounded-full bg-surface-container-low border border-outline-variant/30">
+      @for (w of windows; track w.id) {
+        <button
+          type="button"
+          (click)="windowChange.emit(w.id)"
+          class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold transition-colors cursor-pointer"
+          [class]="
+            activeWindow() === w.id
+              ? 'bg-primary text-on-primary shadow-2xs'
+              : 'text-on-surface-variant hover:text-on-surface'
+          "
+        >
+          {{ w.label }}
+        </button>
+      }
+    </div>
+
+    <button
+      type="button"
+      (click)="toggleDensity.emit()"
+      class="px-2 py-1 rounded-lg bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/30 text-[11px] font-bold text-on-surface-variant hover:text-on-surface cursor-pointer"
+      title="Переключить плотность карточек"
+    >
+      {{ cardDensity() === 'compact' ? '🗜️ Компакт' : '🗖 Обычные' }}
+    </button>
+
+    <button
+      type="button"
+      (click)="toggleTheme.emit()"
+      class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/30 text-on-surface-variant hover:text-on-surface cursor-pointer leading-none"
+      title="Переключить светлую / тёмную тему"
+    >
+      <span class="material-symbols-rounded text-sm">{{ isDark() ? 'light_mode' : 'dark_mode' }}</span>
+    </button>
+
+    <button
+      type="button"
+      data-test-id="attach-seasons-trigger"
+      (click)="openAttachSeasons.emit()"
+      class="px-2.5 py-1 rounded-lg bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-500/35 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+      title="Прикрепить существующую заметку из Lemon Seasons на холст"
+    >
+      <span>🌿</span>
+      <span class="hidden md:inline">Из Seasons</span>
+    </button>
+
+    <button
+      type="button"
+      data-test-id="new-record-trigger"
+      (click)="openCreateEntry.emit()"
+      class="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-[11px] font-bold shadow-xs hover:opacity-95 inline-flex items-center gap-1 cursor-pointer active:scale-[0.98]"
+    >
+      <span class="material-symbols-rounded text-sm leading-none">add</span>
+      <span>Рекорд / Пост</span>
+    </button>
+  </div>
+</header>

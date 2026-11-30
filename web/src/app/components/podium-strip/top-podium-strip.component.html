@@ -1,0 +1,65 @@
+@if (podium().length > 0) {
+  <section class="bg-surface-container-lowest/85 border-b border-outline-variant/25 px-3 py-1.5 flex items-center justify-between gap-2 flex-wrap">
+    <div class="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+      <button
+        type="button"
+        (click)="collapsed.set(!collapsed())"
+        class="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/35 text-[10px] font-mono font-bold text-amber-900 dark:text-amber-200 inline-flex items-center gap-1 cursor-pointer flex-shrink-0"
+      >
+        <span>🏆 Топ-3</span>
+        <span class="material-symbols-rounded text-xs leading-none">
+          {{ collapsed() ? 'expand_more' : 'expand_less' }}
+        </span>
+      </button>
+
+      @if (!collapsed()) {
+        @for (item of podium(); track item.id; let idx = $index) {
+          <div
+            (click)="focusEntry.emit(item)"
+            class="px-2.5 py-1 rounded-xl bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/30 flex items-center gap-2 cursor-pointer flex-shrink-0 transition-colors"
+            title="Нажмите, чтобы переместить камеру к карточке на холсте"
+          >
+            <span class="text-sm leading-none">{{ getMedal(idx) }}</span>
+            <span
+              class="w-5 h-5 rounded-lg border flex items-center justify-center text-[11px]"
+              [class]="getActorBadgeClass(item.actorAccent)"
+            >
+              {{ getActorEmoji(item.actorAvatar) }}
+            </span>
+            <div class="leading-tight max-w-[165px] truncate">
+              <div class="text-[11px] font-bold text-on-surface truncate">{{ item.title }}</div>
+              <div class="text-[9px] font-mono text-outline truncate">
+                {{ item.actorName }}
+                @if (item.numericValue !== null && item.numericValue !== undefined) {
+                  · <strong class="text-primary">{{ item.numericValue }} {{ item.unitLabel || board().unitLabel }}</strong>
+                }
+              </div>
+            </div>
+
+            <button
+              type="button"
+              (click)="$event.stopPropagation(); likeEntry.emit(item)"
+              class="px-1.5 py-0.5 rounded-full bg-rose-500/12 hover:bg-rose-500/25 border border-rose-400/40 text-[10px] font-mono font-bold text-rose-700 dark:text-rose-300 cursor-pointer"
+              [title]="'+1 лайк от ' + activeActorName()"
+            >
+              ❤️ {{ item.windowLikesCount ?? item.likesCount }}
+            </button>
+
+            <button
+              type="button"
+              (click)="$event.stopPropagation(); inspectEntry.emit(item)"
+              class="p-0.5 rounded text-outline hover:text-primary cursor-pointer leading-none"
+              title="Открыть детали и историю обновлений"
+            >
+              <span class="material-symbols-rounded text-xs">open_in_new</span>
+            </button>
+          </div>
+        }
+      }
+    </div>
+
+    <span class="text-[10px] font-mono text-outline hidden lg:inline flex-shrink-0">
+      Кликните по фону, чтобы прикрепить заметку в любую точку (как в Miro)
+    </span>
+  </section>
+}

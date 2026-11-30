@@ -1,0 +1,122 @@
+@if (isOpen()) {
+  <div
+    appModalOverlay
+    (overlayClose)="close.emit()"
+    aria-labelledby="composer-modal-title"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+  >
+    <div
+      (click)="$event.stopPropagation()"
+      (paste)="onPaste($event)"
+      class="w-full max-w-md rounded-2xl bg-surface-container-lowest border border-outline-variant/35 shadow-2xl overflow-hidden text-on-surface"
+    >
+      <div class="px-4 py-3 border-b border-outline-variant/25 bg-surface-container-low flex items-center justify-between">
+        <h2 id="composer-modal-title" class="text-sm font-black">
+          ➕ Новая запись на борд ({{ activeActorName() }})
+        </h2>
+        <button type="button" (click)="close.emit()" aria-label="Закрыть" class="p-1 rounded text-outline hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-rounded text-lg leading-none">close</span>
+        </button>
+      </div>
+
+      <div class="p-4 flex flex-col gap-2.5">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            (click)="entryKind.set('LIVING_RECORD')"
+            class="px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
+            [class]="entryKind() === 'LIVING_RECORD' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low border-outline-variant/30'"
+          >
+            🏆 Живой рекорд
+          </button>
+          <button
+            type="button"
+            (click)="entryKind.set('LIKED_POST')"
+            class="px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
+            [class]="entryKind() === 'LIKED_POST' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low border-outline-variant/30'"
+          >
+            ✨ Пост / Вайб (лайки)
+          </button>
+          <button
+            type="button"
+            (click)="entryKind.set('STREAK')"
+            class="px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
+            [class]="entryKind() === 'STREAK' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low border-outline-variant/30'"
+          >
+            🔥 Стрик-серия
+          </button>
+          <button
+            type="button"
+            (click)="entryKind.set('ZONE_LABEL')"
+            class="px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
+            [class]="entryKind() === 'ZONE_LABEL' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low border-outline-variant/30'"
+          >
+            🏷️ Заголовок зоны
+          </button>
+        </div>
+
+        <input
+          type="text"
+          [ngModel]="title()"
+          (ngModelChange)="title.set($event)"
+          placeholder="Название (напр. Overwatch: Максимум фрагов)"
+          class="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold"
+        />
+
+        @if (entryKind() === 'LIVING_RECORD') {
+          <input
+            type="text"
+            [ngModel]="slotKey()"
+            (ngModelChange)="slotKey.set($event)"
+            placeholder="Ключ слота (опц., чтобы обновлять одну заметку)"
+            class="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-mono"
+          />
+        }
+
+        @if (entryKind() === 'LIVING_RECORD' || entryKind() === 'STREAK') {
+          <input
+            type="number"
+            [ngModel]="numericValue()"
+            (ngModelChange)="numericValue.set($event)"
+            placeholder="Числовое значение (напр. 40)"
+            class="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-mono"
+          />
+        }
+
+        <textarea
+          [ngModel]="text()"
+          (ngModelChange)="text.set($event)"
+          rows="3"
+          placeholder="Текст / комментарий / Ctrl+V для скриншота..."
+          class="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs resize-none"
+        ></textarea>
+
+        <input
+          type="text"
+          [ngModel]="tagsText()"
+          (ngModelChange)="tagsText.set($event)"
+          placeholder="Теги через пробел: overwatch genji"
+          class="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-mono"
+        />
+
+        @if (screenshotPreview(); as shot) {
+          <img [src]="shot" alt="pasted" class="w-full h-28 object-cover rounded-xl border border-outline-variant/30" />
+        }
+      </div>
+
+      <div class="px-4 py-2.5 border-t border-outline-variant/25 bg-surface-container-low flex justify-end gap-2">
+        <button type="button" (click)="close.emit()" class="px-3 py-1 rounded-lg bg-surface-container-high text-xs font-bold cursor-pointer">
+          Отмена
+        </button>
+        <button
+          type="button"
+          [disabled]="!title().trim() || saving()"
+          (click)="submit()"
+          class="px-3 py-1 rounded-lg bg-primary text-on-primary text-xs font-bold disabled:opacity-45 cursor-pointer"
+        >
+          Сохранить на холст
+        </button>
+      </div>
+    </div>
+  </div>
+}

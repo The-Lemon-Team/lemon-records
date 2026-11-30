@@ -1,0 +1,220 @@
+@if (detailEntry(); as e) {
+  <div
+    appModalOverlay
+    (overlayClose)="close.emit()"
+    aria-labelledby="inspector-modal-title"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+  >
+    <div
+      (click)="$event.stopPropagation()"
+      (paste)="onPaste($event)"
+      class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-surface-container-lowest border border-outline-variant/35 shadow-2xl flex flex-col overflow-hidden text-on-surface"
+    >
+      <!-- Header -->
+      <div class="px-4 py-3 border-b border-outline-variant/25 bg-surface-container-low flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-7 h-7 rounded-xl border flex items-center justify-center text-sm" [class]="getActorBadgeClass(e.actorAccent)">
+            {{ getActorEmoji(e.actorAvatar) }}
+          </span>
+          <div class="min-w-0">
+            <h2 id="inspector-modal-title" class="text-sm font-black truncate">{{ e.title }}</h2>
+            <p class="text-[10px] font-mono text-outline truncate">
+              {{ e.actorName }} · {{ e.entryKind }} · Позиция ({{ e.posX }}, {{ e.posY }})
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="close.emit()"
+          aria-label="Закрыть"
+          class="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-high cursor-pointer"
+        >
+          <span class="material-symbols-rounded text-lg leading-none">close</span>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 overflow-y-auto flex flex-col gap-4">
+        @if (statusMessage(); as msg) {
+          <div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs font-bold text-emerald-800 dark:text-emerald-200">
+            {{ msg }}
+          </div>
+        }
+
+        <!-- Current Snapshot + Screenshot -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/25 flex flex-col gap-2">
+            @if (e.numericValue !== null && e.numericValue !== undefined) {
+              <div class="text-2xl font-black font-mono text-amber-700 dark:text-amber-300">
+                {{ e.numericValue }} <span class="text-xs font-bold">{{ e.unitLabel }}</span>
+              </div>
+            }
+            <p class="text-xs text-on-surface leading-relaxed">{{ e.text || 'Без описания' }}</p>
+
+            <div class="flex items-center gap-2 flex-wrap pt-1">
+              <button
+                type="button"
+                (click)="like.emit(e)"
+                class="px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-xs font-bold text-rose-700 dark:text-rose-300 cursor-pointer"
+              >
+                + ❤️ Лайк от {{ activeActorName() }} ({{ e.likesCount }})
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center min-h-[120px] overflow-hidden">
+            @if (e.screenshotUrl) {
+              <img [src]="e.screenshotUrl" [alt]="e.title" class="w-full max-h-48 object-contain" />
+            } @else {
+              <span class="text-[11px] font-mono text-outline">Нет скриншота (можно вставить Ctrl+V ниже)</span>
+            }
+          </div>
+        </div>
+
+        <!-- Living Record Rewrite Form -->
+        @if (e.entryKind === 'LIVING_RECORD' || e.entryKind === 'STREAK') {
+          <div class="p-3 rounded-xl bg-amber-400/10 border border-amber-400/35 flex flex-col gap-2">
+            <div class="text-xs font-black text-amber-900 dark:text-amber-200">
+              ✏️ Обновить живой рекорд (от имени {{ activeActorName() }})
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input
+                type="number"
+                [ngModel]="rewriteValue()"
+                (ngModelChange)="rewriteValue.set($event)"
+                placeholder="Новое число"
+                class="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs font-mono"
+              />
+              <input
+                type="text"
+                [ngModel]="rewriteText()"
+                (ngModelChange)="rewriteText.set($event)"
+                placeholder="Комментарий (напр. новый персонаж)"
+                class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs"
+              />
+            </div>
+
+            @if (rewriteScreenshot(); as shot) {
+              <img [src]="shot" alt="new shot" class="w-36 h-20 object-cover rounded-lg border border-outline-variant/30" />
+            }
+
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-on-surface-variant cursor-pointer">
+                <input type="checkbox" [ngModel]="forceReplace()" (ngModelChange)="forceReplace.set($event)" />
+                <span>Перезаписать принудительно (даже если ниже текущего)</span>
+              </label>
+
+              <button
+                type="button"
+                (click)="submitRewrite()"
+                class="px-3 py-1 rounded-lg bg-primary text-on-primary text-xs font-bold cursor-pointer"
+              >
+                Перезаписать и сохранить прошлый в историю
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Pin to Main Screen / Other Board -->
+        <div class="flex items-center justify-between gap-2 flex-wrap p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold">📌 Прикрепить на борд:</span>
+            <select
+              [ngModel]="pinTargetBoardId()"
+              (ngModelChange)="pinTargetBoardId.set($event)"
+              class="px-2 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs"
+            >
+              @for (b of boards(); track b.id) {
+                <option [value]="b.id">{{ b.icon }} {{ b.title }}</option>
+              }
+            </select>
+            <button
+              type="button"
+              (click)="pinToBoard()"
+              class="px-2.5 py-1 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-xs font-bold cursor-pointer"
+            >
+              Прикрепить
+            </button>
+          </div>
+
+          <button
+            type="button"
+            (click)="deleteEntry()"
+            class="px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-500/10 text-xs font-bold cursor-pointer"
+          >
+            Удалить
+          </button>
+        </div>
+
+        <!-- Revision History (for rewritten Living Records) -->
+        @if (revisions().length > 0) {
+          <div class="flex flex-col gap-1.5">
+            <h3 class="text-xs font-black text-on-surface">📜 История изменений рекорда ({{ revisions().length }})</h3>
+            @for (rev of revisions(); track rev.id) {
+              <div class="px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/20 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono font-bold text-outline">v{{ rev.version }}</span>
+                  <span>{{ getActorEmoji(rev.actorAvatar) }}</span>
+                  <span class="font-bold truncate">{{ rev.actorName }}</span>
+                  @if (rev.numericValue !== null && rev.numericValue !== undefined) {
+                    <span class="font-mono font-black text-primary">{{ rev.numericValue }}</span>
+                  }
+                  <span class="text-on-surface-variant truncate">{{ rev.text }}</span>
+                </div>
+                <span class="text-[10px] font-mono text-outline flex-shrink-0">{{ rev.recordedAt | date:'dd.MM HH:mm' }}</span>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Patrons & Time-Stamped Likes Log -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-xs font-black text-on-surface">❤️ Лайки во времени ({{ likes().length }})</h3>
+            <div class="flex items-center gap-1 flex-wrap">
+              @for (p of patrons(); track p.actorId) {
+                <span class="px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-400/30 text-[10px] font-mono font-bold">
+                  {{ getActorEmoji(p.actorAvatar) }} {{ p.actorName || p.actorId }} ×{{ p.count }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="max-h-36 overflow-y-auto flex flex-col gap-1">
+            @for (likeItem of likes(); track likeItem.id) {
+              <div class="px-2.5 py-1 rounded-lg bg-surface-container-low flex items-center justify-between gap-2 text-[11px]">
+                <span class="truncate">
+                  {{ getActorEmoji(likeItem.actorAvatar) }} <strong>{{ likeItem.actorName || likeItem.actorId }}</strong>
+                  @if (likeItem.note) { · {{ likeItem.note }} }
+                </span>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <span class="font-mono text-[10px] text-outline">{{ likeItem.createdAt | date:'dd.MM HH:mm' }}</span>
+                  <button
+                    type="button"
+                    (click)="removeLike(likeItem.id)"
+                    class="text-outline hover:text-rose-500 font-bold cursor-pointer"
+                    title="Убрать ошибочный лайк"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 py-2.5 border-t border-outline-variant/25 bg-surface-container-low flex justify-end">
+        <button
+          type="button"
+          (click)="close.emit()"
+          class="px-3 py-1 rounded-lg bg-surface-container-high text-xs font-bold cursor-pointer"
+        >
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+}
