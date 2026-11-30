@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/The-Lemon-Team/lemon-projectarium/master/schemas/projectarium.schema.json",
+  "projectName": "Lemon Records (Tops)",
+  "projectSlug": "lemon-records",
+  "neuronWorkspace": "workspace.lemon-records",
+  "ports": {
+    "web": 4240,
+    "api": 3040,
+    "mcp": 4340,
+    "db": 5446
+  },
+  "environment": "dev",
+  "networkMode": "local",
+  "apps": [
+    {
+      "appName": "Lemon Records API & Core Shard",
+      "port": 3040,
+      "healthUrl": "http://localhost:3040/api/shard/health",
+      "devUrl": "http://localhost:3040/api",
+      "framework": "NestJS + PostgreSQL 16 (ltree) + Core Combinator Flows",
+      "role": "api",
+      "description": "Living Records, Time-Stamped Character Likes, Miro-Style 2D Multiboards, Seasons Tops Sync & Core Shard"
+    },
+    {
+      "appName": "Lemon Records MCP",
+      "port": 4340,
+      "healthUrl": "http://localhost:4340/health",
+      "devUrl": "http://localhost:4340/mcp",
+      "framework": "Node.js Streamable HTTP MCP",
+      "role": "mcp",
+      "description": "Lemon Records MCP Server (boards, living record rewrites, likes, 2D canvas move, Seasons attachment)"
+    },
+    {
+      "appName": "Lemon Records Web UI",
+      "port": 4240,
+      "healthUrl": "http://localhost:4240/",
+      "devUrl": "http://localhost:4240",
+      "framework": "Angular 18 Standalone + @lemon/themes",
+      "role": "web",
+      "description": "Compact Miro-Style Free Cartoon Canvas & Multiboard Tops Workspace"
+    },
+    {
+      "appName": "Lemon Records DB",
+      "port": 5446,
+      "healthUrl": "postgresql://localhost:5446/lemon_records_db",
+      "framework": "PostgreSQL 16 + ltree",
+      "role": "db",
+      "description": "Dedicated database for RecordBoards, Living Entries, Revisions, Time-Stamped Likes & Pins"
+    }
+  ],
+  "context": {
+    "domain": "External Records, Living Tops, Time-Stamped Character Likes & Free 2D Cartoon Boards",
+    "stack": [
+      "Angular 18",
+      "NestJS",
+      "PostgreSQL 16 (ltree)",
+      "Tailwind CSS",
+      "@lemon/themes",
+      "@lemon/seasons-neurons",
+      "@lemon/core-combinator-sdk"
+    ]
+  }
+}

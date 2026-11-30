@@ -1,0 +1,34 @@
+{
+  "name": "lemon-records",
+  "version": "0.1.0",
+  "type": "records-tops-platform",
+  "projectSlug": "lemon-records",
+  "ports": {
+    "web": 4240,
+    "api": 3040,
+    "mcp": 4340,
+    "postgres": 5446
+  },
+  "urls": {
+    "web": "http://localhost:4240",
+    "api": "http://localhost:3040/api",
+    "swagger": "http://localhost:3040/api/docs",
+    "mcp": "http://localhost:4340/mcp",
+    "healthCheckApi": "http://localhost:3040/api/health",
+    "healthCheckShard": "http://localhost:3040/api/shard/health",
+    "healthCheckMcp": "http://localhost:4340/health",
+    "healthCheckWeb": "http://localhost:4240/"
+  },
+  "projectarium": {
+    "server": "http://192.168.1.100:3200",
+    "endpoint": "/api/projectarium/register",
+    "cockpit": "http://192.168.1.100:4205"
+  },
+  "runtime": {
+    "frontend": "Angular 18 (Standalone)",
+    "backend": "NestJS",
+    "database": "PostgreSQL 16 (ltree)",
+    "themes": "@lemon/themes",
+    "neurons": "@lemon/seasons-neurons"
+  }
+}
