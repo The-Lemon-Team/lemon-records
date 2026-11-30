@@ -1,0 +1,14 @@
+{
+  "name": "@lemon/records-sdk",
+  "version": "0.1.0",
+  "description": "Shared domain types and contracts for Lemon Records / Tops",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.2"
+  }
+}
