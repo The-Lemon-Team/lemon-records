@@ -25,7 +25,7 @@ async function bootstrap() {
   const doc = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, doc);
 
-  const port = Number(process.env.PORT || 3040);
+  const port = Number(process.env.PORT || 3060);
   await app.listen(port, '0.0.0.0');
   logger.log(`Lemon Records API + SSE + MCP listening on http://0.0.0.0:${port}/api`);
 }

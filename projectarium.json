@@ -4,9 +4,9 @@
   "projectSlug": "lemon-records",
   "neuronWorkspace": "workspace.lemon-records",
   "ports": {
-    "web": 4240,
-    "api": 3040,
-    "mcp": 4340,
+    "web": 4260,
+    "api": 3060,
+    "mcp": 4360,
     "db": 5446
   },
   "environment": "dev",
@@ -14,27 +14,27 @@
   "apps": [
     {
       "appName": "Lemon Records API & Core Shard",
-      "port": 3040,
-      "healthUrl": "http://localhost:3040/api/shard/health",
-      "devUrl": "http://localhost:3040/api",
+      "port": 3060,
+      "healthUrl": "http://localhost:3060/api/shard/health",
+      "devUrl": "http://localhost:3060/api",
       "framework": "NestJS + PostgreSQL 16 (ltree) + Core Combinator Flows",
       "role": "api",
       "description": "Living Records, Time-Stamped Character Likes, Miro-Style 2D Multiboards, Seasons Tops Sync & Core Shard"
     },
     {
       "appName": "Lemon Records MCP",
-      "port": 4340,
-      "healthUrl": "http://localhost:4340/health",
-      "devUrl": "http://localhost:4340/mcp",
+      "port": 4360,
+      "healthUrl": "http://localhost:4360/health",
+      "devUrl": "http://localhost:4360/mcp",
       "framework": "Node.js Streamable HTTP MCP",
       "role": "mcp",
       "description": "Lemon Records MCP Server (boards, living record rewrites, likes, 2D canvas move, Seasons attachment)"
     },
     {
       "appName": "Lemon Records Web UI",
-      "port": 4240,
-      "healthUrl": "http://localhost:4240/",
-      "devUrl": "http://localhost:4240",
+      "port": 4260,
+      "healthUrl": "http://localhost:4260/",
+      "devUrl": "http://localhost:4260",
       "framework": "Angular 18 Standalone + @lemon/themes",
       "role": "web",
       "description": "Compact Miro-Style Free Cartoon Canvas & Multiboard Tops Workspace"

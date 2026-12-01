@@ -1,6 +1,6 @@
 import * as readline from 'node:readline';
 
-const API_BASE = (process.env.RECORDS_API_URL || 'http://127.0.0.1:3040/api').replace(/\/+$/, '');
+const API_BASE = (process.env.RECORDS_API_URL || 'http://127.0.0.1:3060/api').replace(/\/+$/, '');
 
 const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
 rl.on('line', async (line) => {

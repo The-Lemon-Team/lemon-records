@@ -1,11 +1,11 @@
 {
   "/api": {
-    "target": "http://127.0.0.1:3040",
+    "target": "http://127.0.0.1:3060",
     "secure": false,
     "changeOrigin": true
   },
   "/uploads": {
-    "target": "http://127.0.0.1:3040",
+    "target": "http://127.0.0.1:3060",
     "secure": false,
     "changeOrigin": true
   }

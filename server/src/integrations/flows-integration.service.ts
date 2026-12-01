@@ -232,7 +232,7 @@ export class FlowsIntegrationService implements OnModuleDestroy {
   }
 
   private async registerInProjectarium(): Promise<void> {
-    const apiPort = Number(process.env.PORT || 3040);
+    const apiPort = Number(process.env.PORT || 3060);
     const host = process.env.LEMON_PUBLIC_HOST || 'localhost';
     try {
       await fetch(`${this.projectariumUrl}/projectarium/register`, {

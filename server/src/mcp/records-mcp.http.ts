@@ -1,7 +1,7 @@
 import * as http from 'node:http';
 
-const API_BASE = (process.env.RECORDS_API_URL || 'http://127.0.0.1:3040/api').replace(/\/+$/, '');
-const PORT = Number(process.env.MCP_PORT || process.env.PORT || 4340);
+const API_BASE = (process.env.RECORDS_API_URL || 'http://127.0.0.1:3060/api').replace(/\/+$/, '');
+const PORT = Number(process.env.MCP_PORT || process.env.PORT || 4360);
 
 const server = http.createServer(async (req, res) => {
   if (req.url === '/health' && req.method === 'GET') {
